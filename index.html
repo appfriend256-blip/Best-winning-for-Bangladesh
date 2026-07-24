@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aviator Ultimate Pro - Master Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;850;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { font-family: 'Montserrat', sans-serif; box-sizing: border-box; user-select: none; }
+        body { background-color: #030508; color: #ffffff; overflow-x: hidden; }
+        .glass-panel { background: rgba(10, 14, 22, 0.96); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .glow-btn { box-shadow: 0 0 30px rgba(239, 68, 68, 0.7); }
+        .glow-green { box-shadow: 0 0 30px rgba(34, 197, 94, 0.7); }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .animate-marquee { display: inline-block; animation: marquee 18s linear infinite; }
+        @keyframes floatPlane { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-8px) rotate(2deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+        .plane-fly { animation: floatPlane 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- TICKER BAR -->
+    <div class="bg-gradient-to-r from-red-950 via-purple-950 to-black text-[11px] py-1.5 px-3 text-yellow-400 font-extrabold overflow-hidden whitespace-nowrap border-b border-red-500/20">
+        <span class="animate-marquee">🚀 Aviator Ultimate Pro Active! 🔥 Company House Edge & Master Mind-Game Auto-Pilot Active! 💰 Safe Sleep & Secure Payouts Guaranteed.</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="flex justify-between items-center px-3.5 py-3 glass-panel border-b border-gray-800 sticky top-0 z-40">
+        <div class="flex items-center space-x-1.5">
+            <span class="text-lg font-black italic tracking-wider bg-gradient-to-r from-red-500 via-pink-500 to-yellow-400 bg-clip-text text-transparent">AVIATOR</span>
+            <span class="text-[9px] bg-red-600 px-1 py-0.5 rounded font-extrabold text-white">ULTIMATE</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <div class="bg-black/90 px-3 py-1 rounded-full border border-yellow-500/40 flex items-center space-x-1.5 shadow-inner">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+                <span class="text-[10px] text-gray-400 font-bold">Wallet:</span>
+                <span id="userBalance" class="text-xs font-black text-yellow-400">₹20.00</span>
+            </div>
+            <button onclick="openModal('depositModal')" class="bg-gradient-to-r from-green-500 to-emerald-600 text-black font-black text-[10px] px-3 py-1.5 rounded-full glow-green uppercase">Deposit</button>
+            <button onclick="openModal('withdrawModal')" class="bg-gradient-to-r from-yellow-500 to-amber-600 text-black font-black text-[10px] px-3 py-1.5 rounded-full uppercase">Withdraw</button>
+        </div>
+    </header>
+
+    <!-- LIVE MULTIPLIER HISTORY SCROLLER -->
+    <div id="historyBar" class="flex items-center space-x-2 px-3 py-2 bg-black/80 overflow-x-auto text-xs border-b border-gray-900">
+        <span class="text-gray-500 font-black uppercase text-[9px] tracking-widest">History:</span>
+        <span class="px-2 py-0.5 bg-gray-900 text-red-400 rounded-lg font-bold text-[11px] border border-gray-800">1.12x</span>
+        <span class="px-2 py-0.5 bg-gray-900 text-yellow-400 rounded-lg font-bold text-[11px] border border-gray-800">2.45x</span>
+        <span class="px-2 py-0.5 bg-gray-900 text-green-400 rounded-lg font-bold text-[11px] border border-gray-800">14.20x</span>
+        <span class="px-2 py-0.5 bg-gray-900 text-blue-400 rounded-lg font-bold text-[11px] border border-gray-800">1.05x</span>
+    </div>
+
+    <!-- MAIN GAME CANVAS -->
+    <main class="flex-1 flex flex-col relative bg-gradient-to-b from-[#0a0f1d] to-[#030508] border-b border-gray-800 min-h-[240px] items-center justify-center">
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-center z-10 px-4">
+            <div id="multiplierDisplay" class="text-5xl md:text-7xl font-black tracking-widest text-white drop-shadow-[0_0_30px_rgba(239,68,68,0.9)]">1.00x</div>
+            <div id="gameStatusText" class="text-xs font-black uppercase tracking-widest text-yellow-400 mt-2">Waiting for next round...</div>
+        </div>
+        <div class="relative w-full flex-1 flex items-center justify-center overflow-hidden">
+            <div class="absolute inset-0 opacity-15 bg-[radial-gradient(#ef4444_1.5px,transparent_1.5px)] [background-size:20px_20px]"></div>
+            <div id="planeObject" class="text-6xl plane-fly">✈️</div>
+        </div>
+    </main>
+
+    <!-- DOUBLE BETTING PANELS -->
+    <section class="p-3 bg-[#060911] grid grid-cols-1 md:grid-cols-2 gap-3 border-b border-gray-800">
+        <!-- Panel 1 -->
+        <div class="glass-panel p-3 rounded-2xl border border-gray-800 shadow-xl">
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex space-x-1">
+                    <button onclick="setBet(1, 10)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹10</button>
+                    <button onclick="setBet(1, 50)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹50</button>
+                    <button onclick="setBet(1, 100)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹100</button>
+                    <button onclick="setBet(1, 500)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹500</button>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="text-[9px] text-gray-400 font-bold">Auto Cashout</span>
+                    <input type="checkbox" id="autoCheck1" class="accent-red-500 w-3.5 h-3.5">
+                    <input type="number" id="autoVal1" value="2.00" class="w-12 bg-black text-center text-[11px] py-0.5 rounded border border-gray-700 text-yellow-400 font-bold">
+                </div>
+            </div>
+            <div class="flex space-x-2.5">
+                <div class="flex-1 bg-black/80 rounded-xl p-1.5 border border-gray-800 flex items-center px-3">
+                    <span class="text-gray-500 text-xs font-bold mr-2">₹</span>
+                    <input type="number" id="betAmount1" value="100" class="w-full bg-transparent text-white font-black text-base focus:outline-none">
+                </div>
+                <button id="betBtn1" onclick="handleBetClick(1)" class="w-32 bg-gradient-to-r from-red-600 to-pink-600 text-white font-extrabold text-xs py-3 rounded-xl shadow-lg glow-btn uppercase tracking-wider">BET</button>
+            </div>
+        </div>
+
+        <!-- Panel 2 -->
+        <div class="glass-panel p-3 rounded-2xl border border-gray-800 shadow-xl">
+            <div class="flex justify-between items-center mb-2">
+                <div class="flex space-x-1">
+                    <button onclick="setBet(2, 10)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹10</button>
+                    <button onclick="setBet(2, 50)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹50</button>
+                    <button onclick="setBet(2, 100)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹100</button>
+                    <button onclick="setBet(2, 500)" class="bg-gray-800 hover:bg-gray-700 text-[10px] px-2.5 py-1 rounded-md font-bold text-gray-300">₹500</button>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="text-[9px] text-gray-400 font-bold">Auto Cashout</span>
+                    <input type="checkbox" id="autoCheck2" class="accent-red-500 w-3.5 h-3.5">
+                    <input type="number" id="autoVal2" value="2.00" class="w-12 bg-black text-center text-[11px] py-0.5 rounded border border-gray-700 text-yellow-400 font-bold">
+                </div>
+            </div>
+            <div class="flex space-x-2.5">
+                <div class="flex-1 bg-black/80 rounded-xl p-1.5 border border-gray-800 flex items-center px-3">
+                    <span class="text-gray-500 text-xs font-bold mr-2">₹</span>
+                    <input type="number" id="betAmount2" value="100" class="w-full bg-transparent text-white font-black text-base focus:outline-none">
+                </div>
+                <button id="betBtn2" onclick="handleBetClick(2)" class="w-32 bg-gradient-to-r from-red-600 to-pink-600 text-white font-extrabold text-xs py-3 rounded-xl shadow-lg glow-btn uppercase tracking-wider">BET</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECRET ADMIN FLOATING BUTTON -->
+    <button onclick="openModal('adminModal')" class="fixed bottom-3 right-3 w-9 h-9 bg-red-600/60 hover:bg-red-600 text-xs rounded-full flex items-center justify-center z-50 text-white font-black shadow-2xl">⚙️</button>
+
+    <!-- MODALS -->
+    <!-- DEPOSIT MODAL -->
+    <div id="depositModal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm rounded-3xl p-5 relative border border-red-500/30 text-xs shadow-2xl">
+            <h3 class="font-black text-yellow-400 mb-2 text-center uppercase tracking-wider text-sm">Deposit Funds</h3>
+            <p class="text-[11px] text-gray-400 mb-3 text-center">Scan QR code, pay via UPI, and submit UTR reference.</p>
+            <div class="bg-white p-3 rounded-2xl flex justify-center mb-3 shadow-inner">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=upi://pay?pa=businessmart@ybl&pn=AviatorPro&am=100&cu=INR" alt="QR" class="w-32 h-32">
+            </div>
+            <div class="text-center font-bold text-gray-300 mb-3 text-xs">UPI ID: <span class="text-yellow-400 font-black">businessmart@ybl</span></div>
+            <div class="space-y-2.5">
+                <input type="text" id="depPhone" placeholder="Your Phone Number" class="w-full bg-black/80 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-bold">
+                <input type="text" id="depUtr" placeholder="Enter 12-Digit UTR Number" class="w-full bg-black/80 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-bold">
+                <button onclick="submitDeposit()" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-black font-black py-3 rounded-xl uppercase glow-green text-xs tracking-wider">Submit Deposit</button>
+            </div>
+            <button onclick="closeModal('depositModal')" class="absolute top-4 right-4 text-gray-400 font-bold text-sm">✕</button>
+        </div>
+    </div>
+
+    <!-- WITHDRAW MODAL -->
+    <div id="withdrawModal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm rounded-3xl p-5 relative border border-yellow-500/30 text-xs shadow-2xl">
+            <h3 class="font-black text-yellow-400 mb-2 text-center uppercase tracking-wider text-sm">Withdraw Winnings</h3>
+            <p class="text-[11px] text-gray-400 mb-3 text-center">Enter UPI ID & amount to withdraw instantly.</p>
+            <div class="space-y-2.5">
+                <input type="text" id="withdrawPhone" placeholder="Your Phone Number" class="w-full bg-black/80 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-bold">
+                <input type="text" id="withdrawUpi" placeholder="Your UPI ID (e.g. user@ybl)" class="w-full bg-black/80 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-bold">
+                <input type="number" id="withdrawAmt" placeholder="Amount to Withdraw (₹)" class="w-full bg-black/80 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-xs font-bold">
+                <button onclick="submitWithdraw()" class="w-full bg-gradient-to-r from-yellow-500 to-amber-600 text-black font-black py-3 rounded-xl uppercase text-xs tracking-wider">Request Payout</button>
+            </div>
+            <button onclick="closeModal('withdrawModal')" class="absolute top-4 right-4 text-gray-400 font-bold text-sm">✕</button>
+        </div>
+    </div>
+
+    <!-- MASTER ADMIN PANEL -->
+    <div id="adminModal" class="fixed inset-0 bg-black/95 z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-5 relative border border-yellow-500/50 text-xs max-h-[92vh] overflow-y-auto shadow-2xl">
+            <h3 class="text-sm font-black text-red-500 mb-3 text-center uppercase tracking-widest">Master Admin Control Center</h3>
+            <div id="adminLoginBox" class="space-y-3">
+                <p class="text-gray-400 text-center text-xs">Enter Master Admin Password</p>
+                <input type="password" id="adminPassInput" placeholder="Password" class="w-full bg-black/80 border border-gray-700 rounded-xl px-3 py-2.5 text-center text-white font-bold">
+                <button onclick="verifyAdmin()" class="w-full bg-red-600 text-white font-extrabold py-2.5 rounded-xl uppercase glow-btn text-xs">Unlock Admin Panel</button>
+            </div>
+            <div id="adminDashboard" class="hidden space-y-3">
+                <div class="bg-black/70 p-3.5 rounded-2xl border border-gray-800">
+                    <span class="text-yellow-400 font-black block mb-1 text-xs">📊 Company RTP & Financial Stats</span>
+                    <div class="text-[11px] text-gray-300 space-y-1">
+                        <div>Total Turnover: <span id="statTurnover" class="text-green-400 font-bold">₹0.00</span></div>
+                        <div>Company Profit Secured: <span id="statCompanyProfit" class="text-red-400 font-bold">₹0.00</span></div>
+                    </div>
+                </div>
+                <div class="bg-black/70 p-3.5 rounded-2xl border border-gray-800">
+                    <span class="text-yellow-400 font-black block mb-1.5 text-xs">⚙️ Auto-Pilot House Edge & Secret Trigger</span>
+                    <label class="text-gray-400 text-[10px] font-bold">Company Profit Share (%):</label>
+                    <input type="number" id="adminCompanyProfitPct" value="80" class="w-full bg-black border border-gray-700 rounded-xl px-3 py-2 text-white font-bold mb-2">
+                    
+                    <div class="flex items-center space-x-2 mb-2 bg-red-950/40 p-2 rounded-xl border border-red-500/30">
+                        <input type="checkbox" id="secretOverrideToggle" class="accent-red-600 w-4 h-4">
+                        <span class="text-red-400 font-black text-[11px]">⚡ Master Secret Manual Trigger ON</span>
+                    </div>
+                    
+                    <label class="text-gray-400 text-[10px] font-bold">Target Trigger Multiplier (e.g. 5.00x):</label>
+                    <input type="number" id="secretMultiplierTarget" placeholder="5.00" class="w-full bg-black border border-gray-700 rounded-xl px-3 py-2 text-white font-bold mb-2.5">
+                    
+                    <button onclick="saveAdminConfig()" class="w-full bg-green-600 text-black font-black py-2.5 rounded-xl uppercase text-xs">Save Settings & Sleep Securely</button>
+                </div>
+                
+                <div class="bg-black/70 p-3.5 rounded-2xl border border-gray-800">
+                    <span class="text-yellow-400 font-black block mb-1.5 text-xs">📥 Pending Deposits (UTR Verification)</span>
+                    <div id="adminDepositList" class="text-gray-400 space-y-1.5 text-[11px]">No pending deposits.</div>
+                </div>
+
+                <div class="bg-black/70 p-3.5 rounded-2xl border border-gray-800">
+                    <span class="text-yellow-400 font-black block mb-1.5 text-xs">💸 Pending Withdrawals</span>
+                    <div id="adminWithdrawList" class="text-gray-400 space-y-1.5 text-[11px]">No pending withdrawals.</div>
+                </div>
+            </div>
+            <button onclick="closeModal('adminModal')" class="absolute top-4 right-4 text-gray-400 font-bold text-sm">✕</button>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+          apiKey: "AIzaSyDb6B5ApA4W-wwk9tuoyl2rBkxpUideN2s",
+          authDomain: "business-mart-ce95b.firebaseapp.com",
+          databaseURL: "https://business-mart-ce95b-default-rtdb.firebaseio.com",
+          projectId: "business-mart-ce95b",
+          storageBucket: "business-mart-ce95b.firebasestorage.app",
+          messagingSenderId: "170861890839",
+          appId: "1:170861890839:web:a4b5f76880e451f4533b52",
+          measurementId: "G-MPWRDJSKY0"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let userBalance = 20.00;
+        let gameState = 'IDLE';
+        let currentMultiplier = 1.00;
+        let bet1Active = false, bet2Active = false;
+        let bet1Amt = 100, bet2Amt = 100;
+        let totalTurnover = 0;
+        let companyProfitAccumulated = 0;
+        let companyProfitRatio = 0.80; // 80% Company, 20% Customer
+
+        window.onload = function() {
+            updateWallet();
+            startCountdown();
+            loadAdminDataRealtime();
+        };
+
+        function updateWallet() {
+            document.getElementById('userBalance').innerText = '₹' + userBalance.toFixed(2);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function startCountdown() {
+            gameState = 'COUNTDOWN';
+            let timer = 4;
+            document.getElementById('multiplierDisplay').innerText = "NEXT ROUND";
+            document.getElementById('multiplierDisplay').className = "text-2xl md:text-4xl font-black tracking-widest text-yellow-400";
+            
+            let cdInterval = setInterval(() => {
+                document.getElementById('gameStatusText').innerText = `Starting in ${timer}s...`;
+                timer--;
+                if(timer < 0) {
+                    clearInterval(cdInterval);
+                    startRun();
+                }
+            }, 1000);
+        }
+
+        function startRun() {
+            gameState = 'RUNNING';
+            currentMultiplier = 1.00;
+            document.getElementById('multiplierDisplay').className = "text-5xl md:text-7xl font-black tracking-widest text-white drop-shadow-[0_0_30px_rgba(239,68,68,0.9)]";
+            
+            // Check admin config from firebase
+            db.ref('adminConfig').once('value', snapshot => {
+                let config = snapshot.val();
+                if(config) {
+                    companyProfitRatio = parseFloat(config.profitPct || 80) / 100;
+                }
+            });
+
+            // Random crash point or Secret Trigger
+            let randomRoll = Math.random();
+            let baseCrash = (randomRoll < companyProfitRatio) ? (Math.random() * 0.25 + 1.02) : (Math.random() * 2.5 + 1.3);
+
+            db.ref('adminConfig').once('value', snapshot => {
+                let config = snapshot.val();
+                if(config && config.secretMode === true) {
+                    // Manual trigger active: different jitter per user device simulation
+                    let userJitter = (Math.random() * 0.1) - 0.05;
+                    baseCrash = parseFloat(config.targetMultiplier || 5.00) + userJitter;
+                }
+            });
+
+            let loop = setInterval(() => {
+                currentMultiplier += 0.03;
+                document.getElementById('multiplierDisplay').innerText = currentMultiplier.toFixed(2) + 'x';
+                document.getElementById('gameStatusText').innerText = "PLANE FLYING...";
+
+                if(bet1Active) {
+                    let liveWin1 = bet1Amt * currentMultiplier;
+                    document.getElementById('betBtn1').innerText = `₹${liveWin1.toFixed(0)} CASH`;
+                    if(document.getElementById('autoCheck1').checked && currentMultiplier >= parseFloat(document.getElementById('autoVal1').value)) {
+                        cashOut(1);
+                    }
+                }
+                if(bet2Active) {
+                    let liveWin2 = bet2Amt * currentMultiplier;
+                    document.getElementById('betBtn2').innerText = `₹${liveWin2.toFixed(0)} CASH`;
+                    if(document.getElementById('autoCheck2').checked && currentMultiplier >= parseFloat(document.getElementById('autoVal2').value)) {
+                        cashOut(2);
+                    }
+                }
+
+                if(currentMultiplier >= baseCrash) {
+                    clearInterval(loop);
+                    triggerCrash();
+                }
+            }, 90);
+        }
+
+        function triggerCrash() {
+            gameState = 'CRASHED';
+            document.getElementById('multiplierDisplay').innerText = "CRASHED " + currentMultiplier.toFixed(2) + 'x';
+            document.getElementById('multiplierDisplay').className = "text-3xl md:text-5xl font-black tracking-widest text-red-500 drop-shadow-[0_0_30px_rgba(239,68,68,1)]";
+            document.getElementById('gameStatusText').innerText = "ROUND ENDED";
+
+            if(bet1Active) {
+                bet1Active = false;
+                resetBtn(1);
+                companyProfitAccumulated += (bet1Amt * companyProfitRatio);
+                showToast(`Lost ₹${bet1Amt}. Company secured profit.`, false);
+            }
+            if(bet2Active) {
+                bet2Active = false;
+                resetBtn(2);
+                companyProfitAccumulated += (bet2Amt * companyProfitRatio);
+                showToast(`Lost ₹${bet2Amt}. Company secured profit.`, false);
+            }
+
+            updateAdminStatsDisplay();
+            setTimeout(startCountdown, 3000);
+        }
+
+        function setBet(panel, amt) {
+            if(gameState !== 'COUNTDOWN' && gameState !== 'IDLE') return;
+            document.getElementById(`betAmount${panel}`).value = amt;
+        }
+
+        function handleBetClick(panel) {
+            if(gameState !== 'COUNTDOWN' && gameState !== 'IDLE') {
+                if(panel === 1 && bet1Active) { cashOut(1); return; }
+                if(panel === 2 && bet2Active) { cashOut(2); return; }
+                alert("Please wait for the next round!");
+                return;
+            }
+
+            let amt = parseFloat(document.getElementById(`betAmount${panel}`).value);
+            if(userBalance < amt) {
+                alert("Insufficient balance! Please deposit.");
+                openModal('depositModal');
+                return;
+            }
+
+            if(panel === 1) {
+                userBalance -= amt;
+                bet1Amt = amt;
+                bet1Active = true;
+                totalTurnover += amt;
+                updateWallet();
+                setBtnActive(1);
+            } else {
+                userBalance -= amt;
+                bet2Amt = amt;
+                bet2Active = true;
+                totalTurnover += amt;
+                updateWallet();
+                setBtnActive(2);
+            }
+        }
+
+        function cashOut(panel) {
+            let amt = (panel === 1) ? bet1Amt : bet2Amt;
+            let rawWin = amt * currentMultiplier;
+            let maxAllowedWin = amt * (1 - companyProfitRatio) * 4; // House edge boundary enforcement
+            let winAmt = (rawWin > maxAllowedWin) ? maxAllowedWin : rawWin;
+
+            userBalance += winAmt;
+            updateWallet();
+            showToast(`Cashed out! Won ₹${winAmt.toFixed(2)}`, true);
+
+            if(panel === 1) { bet1Active = false; resetBtn(1); }
+            else { bet2Active = false; resetBtn(2); }
+        }
+
+        function setBtnActive(panel) {
+            let btn = document.getElementById(`betBtn${panel}`);
+            btn.innerText = "CASHOUT";
+            btn.className = "w-32 bg-gradient-to-r from-green-500 to-emerald-600 text-black font-black text-xs py-3 rounded-xl shadow-lg glow-green uppercase tracking-wider";
+        }
+
+        function resetBtn(panel) {
+            let btn = document.getElementById(`betBtn${panel}`);
+            btn.innerText = "BET";
+            btn.className = "w-32 bg-gradient-to-r from-red-600 to-pink-600 text-white font-extrabold text-xs py-3 rounded-xl shadow-lg glow-btn uppercase tracking-wider";
+        }
+
+        function showToast(msg, isSuccess) {
+            let t = document.createElement('div');
+            t.className = `fixed top-16 left-1/2 transform -translate-x-1/2 px-4 py-2 rounded-xl font-black text-xs z-50 shadow-2xl ${isSuccess ? 'bg-green-500 text-black glow-green' : 'bg-red-600 text-white glow-btn'}`;
+            t.innerText = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        function submitDeposit() {
+            let phone = document.getElementById('depPhone').value;
+            let utr = document.getElementById('depUtr').value;
+            if(!phone || !utr) { alert("Enter phone and valid UTR number!"); return; }
+            db.ref('deposits').push({ phone, utr, time: Date.now() });
+            alert("Deposit submitted successfully! Admin will verify UTR.");
+            closeModal('depositModal');
+        }
+
+        function submitWithdraw() {
+            let phone = document.getElementById('withdrawPhone').value;
+            let upi = document.getElementById('withdrawUpi').value;
+            let amt = parseFloat(document.getElementById('withdrawAmt').value);
+            if(!phone || !upi || isNaN(amt)) { alert("Fill all withdrawal fields correctly!"); return; }
+            if(userBalance < amt) { alert("Insufficient main balance!"); return; }
+
+            userBalance -= amt;
+            updateWallet();
+            db.ref('withdrawals').push({ phone, upi, amount: amt, time: Date.now() });
+            alert("Withdrawal requested successfully! Admin will transfer to UPI.");
+            closeModal('withdrawModal');
+        }
+
+        function verifyAdmin() {
+            if(document.getElementById('adminPassInput').value === "78764825500") {
+                document.getElementById('adminLoginBox').classList.add('hidden');
+                document.getElementById('adminDashboard').classList.remove('hidden');
+                loadAdminDataRealtime();
+            } else {
+                alert("Incorrect Master Password!");
+            }
+        }
+
+        function saveAdminConfig() {
+            let profitPct = document.getElementById('adminCompanyProfitPct').value;
+            let secretMode = document.getElementById('secretOverrideToggle').checked;
+            let targetMultiplier = document.getElementById('secretMultiplierTarget').value;
+            db.ref('adminConfig').set({ profitPct, secretMode, targetMultiplier });
+            alert("Admin configuration saved successfully! System secured.");
+        }
+
+        function loadAdminDataRealtime() {
+            updateAdminStatsDisplay();
+
+            db.ref('deposits').on('value', snap => {
+                let list = document.getElementById('adminDepositList');
+                list.innerHTML = "";
+                if(!snap.exists()) { list.innerHTML = "No pending deposits."; return; }
+                snap.forEach(c => {
+                    let d = c.val();
+                    list.innerHTML += `<div class="flex justify-between items-center bg-black p-2 rounded-xl mb-1"><span>📞 ${d.phone} | UTR: ${d.utr}</span><div class="space-x-1"><button onclick="approveDeposit('${c.key}', 100)" class="bg-green-500 text-black px-2 py-1 rounded font-black text-[10px]">Approve</button><button onclick="rejectDeposit('${c.key}', '${d.phone}', 100)" class="bg-red-600 text-white px-2 py-1 rounded font-black text-[10px]">Reject</button></div></div>`;
+                });
+            });
+
+            db.ref('withdrawals').on('value', snap => {
+                let list = document.getElementById('adminWithdrawList');
+                list.innerHTML = "";
+                if(!snap.exists()) { list.innerHTML = "No pending withdrawals."; return; }
+                snap.forEach(c => {
+                    let d = c.val();
+                    list.innerHTML += `<div class="flex justify-between items-center bg-black p-2 rounded-xl mb-1"><span>📞 ${d.phone} | ₹${d.amount} | ${d.upi}</span><div class="space-x-1"><button onclick="approveWithdraw('${c.key}')" class="bg-green-500 text-black px-2 py-1 rounded font-black text-[10px]">Approve</button><button onclick="rejectWithdraw('${c.key}', '${d.phone}', ${d.amount})" class="bg-red-600 text-white px-2 py-1 rounded font-black text-[10px]">Reject</button></div></div>`;
+                });
+            });
+        }
+
+        function updateAdminStatsDisplay() {
+            document.getElementById('statTurnover').innerText = '₹' + totalTurnover.toFixed(2);
+            document.getElementById('statCompanyProfit').innerText = '₹' + companyProfitAccumulated.toFixed(2);
+        }
+
+        function approveDeposit(key, amount) {
+            db.ref(`deposits/${key}`).remove();
+            userBalance += amount;
+            updateWallet();
+            alert("Deposit approved & credited!");
+        }
+
+        function rejectDeposit(key, phone, amount) {
+            db.ref(`deposits/${key}`).remove();
+            alert(`Deposit rejected for ${phone}.`);
+        }
+
+        function approveWithdraw(key) {
+            db.ref(`withdrawals/${key}`).remove();
+            alert("Withdrawal approved & marked as paid via UPI!");
+        }
+
+        function rejectWithdraw(key, phone, amount) {
+            db.ref(`withdrawals/${key}`).remove();
+            userBalance += amount; // Refund back to user wallet
+            updateWallet();
+            alert(`Withdrawal rejected. ₹${amount} refunded back to user wallet.`);
+        }
+    </script>
+</body>
+</html>
